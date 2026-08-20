@@ -43,7 +43,7 @@ return new class extends Migration
                 $table->json('payer')->comment('付款人信息');
 
                 $table->string('module', 50)->nullable()->comment('模块');
-                $table->bigInteger('mer_id')->nullable()->comment('商户id');
+                $table->unsignedBigInteger('mer_id')->nullable()->comment('商户id');
 
                 $table->index(['id','order_id','order_no','base_order_no','trade_no','trade_time','from_module','from_mer_id','module','mer_id']);
                 $table->unique(['order_no']);

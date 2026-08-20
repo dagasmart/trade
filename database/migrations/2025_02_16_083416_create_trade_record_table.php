@@ -37,7 +37,7 @@ return new class extends Migration
                 $table->string('tag')->nullable()->comment('标记');
 
                 $table->string('module', 50)->nullable()->comment('模块');
-                $table->bigInteger('mer_id')->nullable()->comment('商户id');
+                $table->unsignedBigInteger('mer_id')->nullable()->comment('商户id');
 
                 $table->index(['id','trade_id','order_no','trade_channel','trade_type','trade_status','opera_id','module','mer_id','created_at']);
 
