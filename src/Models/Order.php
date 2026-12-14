@@ -2,13 +2,11 @@
 
 namespace DagaSmart\Trade\Models;
 
-
 /**
  * 订单模型
  */
 class Order extends Model
 {
-
     protected $table = 'trade_order';
 
     protected $primaryKey = 'id';
@@ -21,19 +19,18 @@ class Order extends Model
 
     protected $appends = ['trade_status_as', 'trade_color'];
 
-    protected $fillable = ['order_id','order_no','base_order_no','order_source','trade_channel','trade_no','trade_amount','trade_status','is_plat','module','mer_id','payer_id','payer'];
+    protected $fillable = ['order_id', 'order_no', 'base_order_no', 'order_source', 'trade_channel', 'trade_no', 'trade_amount', 'trade_status', 'is_plat', 'module', 'mer_id', 'payer_id', 'payer'];
 
     public function getTradeStatusAsAttribute(): ?string
     {
         $model = new Payment;
         $data = $model->statusOption();
+
         return $data[$this->trade_status] ?? null;
     }
 
     /**
      * 订单回写
-     * @param $data
-     * @return void
      */
     public function feedback($data): void
     {
@@ -46,8 +43,6 @@ class Order extends Model
 
     /**
      * 订单流水记录
-     * @param $id
-     * @return array
      */
     public function log($id): array
     {
@@ -58,9 +53,9 @@ class Order extends Model
         if ($rows) {
             $model = new Payment;
             foreach ($rows as $k => $row) {
-                if (!in_array($row->trade_status, [0,1])) {
+                if (! in_array($row->trade_status, [0, 1])) {
                     $refund_amount = $row->trade_amount;
-                    $order_amount = (float) bcsub($order_amount, $refund_amount,2);
+                    $order_amount = (float) bcsub($order_amount, $refund_amount, 2);
                 }
                 $data[$k]['id'] = $row->id;
                 $data[$k]['time'] = $model->statusOption($row->trade_status);
@@ -69,14 +64,14 @@ class Order extends Model
                     'className' => ['p-2' => true, 'shadow' => true],
                     'header' => [
                         'title' => (string) $row->created_at,
-                        'subTitle' => $model->typeOption($row->trade_type) . PHP_EOL . (float) $row->trade_amount . '元',
-                        'description' => '操作' . PHP_EOL . ($row->opera['user_name'] ?? null),
+                        'subTitle' => $model->typeOption($row->trade_type).PHP_EOL.(float) $row->trade_amount.'元',
+                        'description' => '操作'.PHP_EOL.($row->opera['user_name'] ?? null),
                         'avatarText' => $model->operaOption($row->opera_type),
                     ],
                     'body' => [
                         amis()->Divider(),
                         amis()->Html()->html($model->typeOption($row->trade_type)
-                            . ($row->trade_status == 0 ? '中' : '成功，成交金额' . PHP_EOL . '<b class="text-red-500">' . $order_amount . '</b>元')),
+                            .($row->trade_status == 0 ? '中' : '成功，成交金额'.PHP_EOL.'<b class="text-red-500">'.$order_amount.'</b>元')),
                     ],
                 ];
                 $data[$k]['align'] = 'top';
@@ -88,15 +83,14 @@ class Order extends Model
         }
         $ids = array_column($data, 'id');
         array_multisort($data, SORT_DESC, $ids);
+
         return $data;
     }
 
     public function getTradeColorAttribute(): array|string|null
     {
         $model = new Payment;
+
         return $model->colorOption($this->trade_status);
     }
-
-
 }
-

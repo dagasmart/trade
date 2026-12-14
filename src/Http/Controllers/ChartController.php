@@ -5,7 +5,6 @@ namespace DagaSmart\Trade\Http\Controllers;
 use DagaSmart\Trade\Services\ChartService;
 use Illuminate\Http\JsonResponse;
 
-
 class ChartController extends AdminController
 {
     protected string $serviceName = ChartService::class;
@@ -64,6 +63,7 @@ class ChartController extends AdminController
                 ]
             }
         ';
+
         return $this->response()->success(json_decode($res, true));
     }
 }

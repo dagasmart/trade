@@ -7,7 +7,6 @@ use DagaSmart\Trade\Models\Chart;
 use DagaSmart\Trade\Models\Payment;
 use DagaSmart\Trade\Models\Record;
 
-
 /**
  * 交易流水服务类
  */
@@ -17,34 +16,28 @@ class RecordService extends AdminService
 
     /**
      * 排序
-     * @param $query
-     * @return void
      */
     public function sortable($query): void
     {
-        if (!request()->orderBy) {
-            $query->orderBy($this->primaryKey(),'desc');
+        if (! request()->orderBy) {
+            $query->orderBy($this->primaryKey(), 'desc');
         }
         parent::sortable($query);
     }
 
     /**
      * 关联查询
-     * @param $query
-     * @param string $scene
-     * @return void
      */
     public function addRelations($query, string $scene = 'detail'): void
     {
         parent::addRelations($query);
         $query->with(['log' => function ($query) {
-            $query->orderBy('created_at','desc');
+            $query->orderBy('created_at', 'desc');
         }]);
     }
 
     /**
      * 支付网关模式
-     * @return array
      */
     public function modeOption(): array
     {
@@ -54,44 +47,49 @@ class RecordService extends AdminService
     public function typeOption(): array
     {
         $model = new Payment;
+
         return $model->typeOption();
     }
 
     public function channelOption(): array
     {
         $model = new Payment;
+
         return $model->channelOption();
     }
 
     public function statusOption(): array
     {
         $model = new Payment;
+
         return $model->statusOption();
     }
 
     public function config()
     {
         $chart = new Chart;
+
         return $chart->config();
     }
 
     public function theme($name = null)
     {
         $chart = new Chart;
+
         return $chart->theme($name);
     }
 
     public function chartData(): array
     {
 
-//        $startDate = Carbon::parse(date('Y-m-d', strtotime('- 30 days'))); // 起始日期
-//        $endDate = Carbon::parse(date('Y-m-d')); // 结束日期
-//        $days = [];
-//        for ($date = $startDate; $date->lte($endDate); $date->addDay()) {
-//            $days[] = $date->toDateString(); // 输出格式为 Y-m-d
-//        }
-//        dump($days);
-//        die;
+        //        $startDate = Carbon::parse(date('Y-m-d', strtotime('- 30 days'))); // 起始日期
+        //        $endDate = Carbon::parse(date('Y-m-d')); // 结束日期
+        //        $days = [];
+        //        for ($date = $startDate; $date->lte($endDate); $date->addDay()) {
+        //            $days[] = $date->toDateString(); // 输出格式为 Y-m-d
+        //        }
+        //        dump($days);
+        //        die;
 
         $sql = "
             SELECT
@@ -127,13 +125,13 @@ class RecordService extends AdminService
                 'type' => 'bar',
                 'data' => array_column($rows, 'payed'),
                 'itemStyle' => [
-                    //'borderRadius' => [10, 10, 0, 0],
+                    // 'borderRadius' => [10, 10, 0, 0],
                     // 阴影设置
                     'shadowBlur' => 2,           // 阴影的模糊大小
                     'shadowColor' => '#0002', // 阴影颜色
                     'shadowOffsetX' => 2,         // 阴影水平方向上的偏移
                     'shadowOffsetY' => -2,         // 阴影垂直方向上的偏移
-                ]
+                ],
             ];
             $series[] = [
                 'name' => '已退款',
@@ -141,11 +139,11 @@ class RecordService extends AdminService
                 'data' => array_column($rows, 'refund'),
             ];
         }
-        $colors = ['#4a66c9','#F44336','#E91E63','#9C27B0','#673AB7','#3F51B5','#2196F3'];
+        $colors = ['#4a66c9', '#F44336', '#E91E63', '#9C27B0', '#673AB7', '#3F51B5', '#2196F3'];
         $res['option'] = [
             'backgroundColor' => 'rgba(255,255,255,0)',
             'title' => [
-                'text' => '近7日实时交易流水'
+                'text' => '近7日实时交易流水',
             ],
             'tooltip' => [
                 'trigger' => 'axis',
@@ -153,15 +151,15 @@ class RecordService extends AdminService
                     'type' => 'cross',
                     'label' => [
                         'backgroundColor' => $colors[array_rand($colors)],
-                    ]
-                ]
+                    ],
+                ],
             ],
             'legend' => [
-                'data' => array_column($series, 'name')
+                'data' => array_column($series, 'name'),
             ],
             'xAxis' => [
                 'type' => 'category',
-                'data' => $days
+                'data' => $days,
             ],
             'yAxis' => ['type' => 'value'],
             'series' => $series,
@@ -170,6 +168,7 @@ class RecordService extends AdminService
             ],
             'grid' => ['left' => '5%', 'right' => '0%', 'top' => 60, 'bottom' => 30],
         ];
+
         return $res;
     }
 
@@ -177,7 +176,7 @@ class RecordService extends AdminService
     {
         $keywords = request()->keywords;
         $status = array_search($keywords['status'] ?? null, Payment::STATUS);
-        $trade_status = in_array($status, ['-1','-2']) ? ['-1','-2'] : [$status];
+        $trade_status = in_array($status, ['-1', '-2']) ? ['-1', '-2'] : [$status];
         $query_time = $keywords['time'] ?? Payment::UNDATED;
         $perPage = request()->perPage ?? 15;
         $order_no = request()->order_no ?? null;
@@ -186,9 +185,9 @@ class RecordService extends AdminService
                 return $query->where('order_no', 'like', "%$order_no%");
             })
             ->whereIn('trade_status', $trade_status)
-            ->whereBetween('created_at', [$query_time . ' 00:00:00', $query_time . ' 23:59:59'])
+            ->whereBetween('created_at', [$query_time.' 00:00:00', $query_time.' 23:59:59'])
             ->paginate($perPage);
+
         return ['rows' => $data->items(), 'count' => $data->total()];
     }
-
 }

@@ -7,7 +7,6 @@ use DagaSmart\BizAdmin\Renderers\Page;
 use DagaSmart\BizAdmin\Support\Cores\AdminPipeline;
 use DagaSmart\Trade\Services\OrderService;
 
-
 class OrderController extends AdminController
 {
     protected string $serviceName = OrderService::class;
@@ -41,16 +40,16 @@ class OrderController extends AdminController
                     ->placeholder('请输入交易号'),
                 amis()->DateRangeControl('trade_time', '交易时间')
                     ->format('YYYY-MM-DD')
-                    ->clearValueOnHidden()
+                    ->clearValueOnHidden(),
             ]))
             ->autoFillHeight(true)
             ->columns([
-                amis()->TableColumn('id', 'ID')->sortable()->set('fixed','left'),
+                amis()->TableColumn('id', 'ID')->sortable()->set('fixed', 'left'),
                 amis()->TableColumn('order_no', '订单号')
                     ->searchable(['placeholder' => '请输入订单号', 'clearable' => true])
                     ->copyable()
                     ->width(280)
-                    ->set('fixed','left'),
+                    ->set('fixed', 'left'),
                 amis()->TableColumn('order_source', '订单来源')
                     ->searchable(['name' => 'order_source', 'type' => 'select', 'options' => $this->service->sourceOption(), 'clearable' => true])
                     ->set('type', 'select')
@@ -79,18 +78,14 @@ class OrderController extends AdminController
                     $this->rowRefundButton(true, '', '退款')->visibleOn('${trade_status == 1 || trade_status == -2}'),
                     $this->rowShowButton(true),
                     $this->rowRecordButton('drawer', '', '流水记录'),
-                    //$this->rowEditButton(true),
-                    //$this->rowDeleteButton(),
-                ])->set('width', 200)->set('align', 'right')->set('fixed', 'right')
+                    // $this->rowEditButton(true),
+                    // $this->rowDeleteButton(),
+                ])->set('width', 200)->set('align', 'right')->set('fixed', 'right'),
             ]);
 
         return $this->baseList($crud);
     }
 
-    /**
-     * @param bool $isEdit
-     * @return Form
-     */
     public function form(bool $isEdit = false): Form
     {
         return $this->baseForm()->mode('horizontal')->tabs([
@@ -109,20 +104,20 @@ class OrderController extends AdminController
                     ]),
 
                     amis()->GroupControl()->direction('vertical')->body([
-                        amis()->ImageControl('trade_image',false)
+                        amis()->ImageControl('trade_image', false)
                             ->thumbRatio('4:3')
                             ->thumbMode('cover h-full rounded-md overflow-hidden')
-                            ->className(['overflow-hidden'=>true, 'h-full'=>true])
+                            ->className(['overflow-hidden' => true, 'h-full' => true])
                             ->imageClassName([
-                                'w-80'=>true,
-                                'h-60'=>true,
-                                'overflow-hidden'=>true
+                                'w-80' => true,
+                                'h-60' => true,
+                                'overflow-hidden' => true,
                             ])
                             ->fixedSize()
                             ->fixedSizeClassName([
-                                'w-80'=>true,
-                                'h-60'=>true,
-                                'overflow-hidden'=>true
+                                'w-80' => true,
+                                'h-60' => true,
+                                'overflow-hidden' => true,
                             ])
                             ->crop([
                                 'aspectRatio' => '1.3',
@@ -168,20 +163,20 @@ class OrderController extends AdminController
                     ]),
 
                     amis()->GroupControl()->direction('vertical')->body([
-                        amis()->ImageControl('school_logo',false)
+                        amis()->ImageControl('school_logo', false)
                             ->thumbRatio('4:3')
                             ->thumbMode('cover h-full rounded-md overflow-hidden')
-                            ->className(['overflow-hidden'=>true, 'h-full'=>true])
+                            ->className(['overflow-hidden' => true, 'h-full' => true])
                             ->imageClassName([
-                                'w-80'=>true,
-                                'h-60'=>true,
-                                'overflow-hidden'=>true
+                                'w-80' => true,
+                                'h-60' => true,
+                                'overflow-hidden' => true,
                             ])
                             ->fixedSize()
                             ->fixedSizeClassName([
-                                'w-80'=>true,
-                                'h-60'=>true,
-                                'overflow-hidden'=>true
+                                'w-80' => true,
+                                'h-60' => true,
+                                'overflow-hidden' => true,
                             ])
                             ->crop([
                                 'aspectRatio' => '1.3',
@@ -210,14 +205,10 @@ class OrderController extends AdminController
 
     /**
      * 退款按钮
-     * @param bool|string $dialog
-     * @param string $dialogSize
-     * @param string $title
-     * @return mixed
      */
     protected function rowRefundButton(bool|string $dialog = false, string $dialogSize = 'md', string $title = ''): mixed
     {
-        $title  = $title ?: admin_trans('admin.edit');
+        $title = $title ?: admin_trans('admin.edit');
         $action = amis()->LinkAction()->link($this->getEditPath());
 
         if ($dialog) {
@@ -240,30 +231,25 @@ class OrderController extends AdminController
                             'click' => [
                                 'actions' => [
                                     [
-                                        'actionType' => 'confirm'
-                                    ]
-                                ]
-                            ]
+                                        'actionType' => 'confirm',
+                                    ],
+                                ],
+                            ],
 
-                        ]
-                    ]
+                        ],
+                    ],
 
                 ]);
-
-
-
-
 
             }
         }
         $action->label($title)->level('link')->visible(admin_user()->administrator());
+
         return AdminPipeline::handle(AdminPipeline::PIPE_EDIT_ACTION, $action);
     }
 
     /**
      * 退款
-     * @param bool $isEdit
-     * @return Form
      */
     private function refundForm(bool $isEdit = false): Form
     {
@@ -291,14 +277,10 @@ class OrderController extends AdminController
 
     /**
      * 流水按钮
-     * @param bool|string $dialog
-     * @param string $dialogSize
-     * @param string $title
-     * @return mixed
      */
     protected function rowRecordButton(bool|string $dialog = false, string $dialogSize = 'md', string $title = ''): mixed
     {
-        $title  = $title ?: admin_trans('admin.log');
+        $title = $title ?: admin_trans('admin.log');
         $action = amis()->LinkAction()->link($this->getEditPath());
 
         if ($dialog) {
@@ -317,12 +299,12 @@ class OrderController extends AdminController
             }
         }
         $action->label($title)->level('link')->visible(admin_user()->administrator());
+
         return AdminPipeline::handle(AdminPipeline::PIPE_EDIT_ACTION, $action);
     }
 
     /**
      * 流水时间轴
-     * @return Page
      */
     private function recordForm(): Page
     {
@@ -339,5 +321,4 @@ class OrderController extends AdminController
         return $this->service->log($id);
 
     }
-
 }

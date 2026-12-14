@@ -2,14 +2,11 @@
 
 namespace DagaSmart\Trade\Models;
 
-
-
 /**
  * 交易记录模型
  */
 class Log extends Model
 {
-
     protected $table = 'trade_log';
 
     protected $primaryKey = 'id';
@@ -27,16 +24,18 @@ class Log extends Model
     {
         $model = new Payment;
         $data = $model->codeOption();
+
         return $data[$this->trade_code] ?? null;
     }
 
     public function getTradeCodeColorAttribute(): array|string|null
     {
         $model = new Payment;
+
         return $model->codeColorOption($this->trade_code);
     }
 
-        public function getTradeResultItemsAttribute()
+    public function getTradeResultItemsAttribute()
     {
         $data = [];
         $items = $this->trade_result;
@@ -52,9 +51,8 @@ class Log extends Model
                 }
             }
         }
+
         return $data;
 
     }
-
-
 }

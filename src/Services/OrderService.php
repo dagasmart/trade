@@ -2,9 +2,8 @@
 
 namespace DagaSmart\Trade\Services;
 
-use DagaSmart\Trade\Models\Payment;
 use DagaSmart\Trade\Models\Order;
-
+use DagaSmart\Trade\Models\Payment;
 
 /**
  * 交易流水服务类
@@ -15,13 +14,11 @@ class OrderService extends AdminService
 
     /**
      * 排序
-     * @param $query
-     * @return void
      */
     public function sortable($query): void
     {
-        if (!request()->orderBy) {
-            $query->orderBy($this->primaryKey(),'desc');
+        if (! request()->orderBy) {
+            $query->orderBy($this->primaryKey(), 'desc');
         }
         parent::sortable($query);
     }
@@ -34,19 +31,21 @@ class OrderService extends AdminService
     public function statusOption(): array
     {
         $model = new Payment;
+
         return $model->statusOption();
     }
 
     public function sourceOption(): array
     {
         $model = new Payment;
+
         return $model->sourceOption();
     }
 
     public function channelOption(): array
     {
         $model = new Payment;
+
         return $model->channelOption();
     }
-
 }

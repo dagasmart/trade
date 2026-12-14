@@ -8,17 +8,13 @@ use ErrorException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-
 class PaymentController extends AdminController
 {
-
     protected string $serviceName = PaymentService::class;
-
 
     /**
      * 识别扫码终端
-     * @param Request $request
-     * @return mixed
+     *
      * @throws ErrorException
      */
     public function detect(Request $request): mixed
@@ -27,26 +23,26 @@ class PaymentController extends AdminController
         $data = [];
         $ciphertext = $request->ciphertext ?? null;
         $plainText = $aes->decrypt($ciphertext);
-        if(!$plainText) {
-            //throw new ErrorException('无法正确解析订单信息');
+        if (! $plainText) {
+            // throw new ErrorException('无法正确解析订单信息');
             abort_alert(403, '无法正确解析订单信息');
-            //return response()->json(['error' => '无法正确识别扫码终端(仅支持微信、支付宝、抖音或银联app)'], 403);
+            // return response()->json(['error' => '无法正确识别扫码终端(仅支持微信、支付宝、抖音或银联app)'], 403);
         }
-        //判断扫描二维码的APP
-        IF(str_contains($_SERVER['HTTP_USER_AGENT'], 'QQ')) {
-            $trade_channel = 'qq';//qq
-        } ELSE IF (str_contains($_SERVER['HTTP_USER_AGENT'], 'Alipay')) {
-            $trade_channel = 'alipay';//支付宝
-        } ELSE IF (str_contains($_SERVER['HTTP_USER_AGENT'], 'MicroMessenger')) {
-            $trade_channel = 'wechat';//微信
-        } ELSE IF (str_contains($_SERVER['HTTP_USER_AGENT'], 'TikTok')) {
-            $trade_channel = 'douyin';//抖音
-        } ELSE IF (str_contains($_SERVER['HTTP_USER_AGENT'], 'UnionPay')) {
-            $trade_channel = 'unipay';//银联
-        } ELSE {
+        // 判断扫描二维码的APP
+        if (str_contains($_SERVER['HTTP_USER_AGENT'], 'QQ')) {
+            $trade_channel = 'qq'; // qq
+        } elseif (str_contains($_SERVER['HTTP_USER_AGENT'], 'Alipay')) {
+            $trade_channel = 'alipay'; // 支付宝
+        } elseif (str_contains($_SERVER['HTTP_USER_AGENT'], 'MicroMessenger')) {
+            $trade_channel = 'wechat'; // 微信
+        } elseif (str_contains($_SERVER['HTTP_USER_AGENT'], 'TikTok')) {
+            $trade_channel = 'douyin'; // 抖音
+        } elseif (str_contains($_SERVER['HTTP_USER_AGENT'], 'UnionPay')) {
+            $trade_channel = 'unipay'; // 银联
+        } else {
             $trade_channel = 'alipay';
         }
-        if (!$trade_channel) {
+        if (! $trade_channel) {
             abort_alert(403, '无法正确识别扫码终端(仅支持微信、支付宝、抖音或银联app)');
         }
         $plainText['trade_channel'] = $trade_channel;
@@ -57,19 +53,14 @@ class PaymentController extends AdminController
     /**
      * 创建订单
      * 进行付款
-     * @param $data
-     * @return mixed
      */
     public function payOrder($data): mixed
     {
         return $this->service->payOrder($data);
     }
 
-
     /**
      * 识别扫码终端
-     * @param Request $request
-     * @return JsonResponse
      */
     public function order(Request $request): JsonResponse
     {
@@ -91,6 +82,4 @@ class PaymentController extends AdminController
         }
 
     }
-
-
 }

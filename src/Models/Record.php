@@ -4,13 +4,11 @@ namespace DagaSmart\Trade\Models;
 
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-
 /**
  * 交易流水模型
  */
 class Record extends Model
 {
-
     protected $table = 'trade_record';
 
     protected $primaryKey = 'id';
@@ -27,20 +25,20 @@ class Record extends Model
     {
         $model = new Payment;
         $data = $model->statusOption();
+
         return $data[$this->trade_status] ?? null;
     }
 
     public function getTradeColorAttribute(): array|string|null
     {
         $model = new Payment;
+
         return $model->colorOption($this->trade_status);
     }
 
-    //流水交易记录
+    // 流水交易记录
     public function log(): HasMany
     {
         return $this->hasMany(Log::class, 'record_id', 'id');
     }
-
-
 }

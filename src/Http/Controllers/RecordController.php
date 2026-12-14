@@ -8,9 +8,6 @@ use DagaSmart\BizAdmin\Renderers\Panel;
 use DagaSmart\BizAdmin\Support\Cores\AdminPipeline;
 use DagaSmart\Trade\Services\RecordService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
-
 
 class RecordController extends AdminController
 {
@@ -49,27 +46,27 @@ class RecordController extends AdminController
                 amis()->Html()->html('<br>'),
                 amis()->DateRangeControl('trade_time', '操作时间')
                     ->format('YYYY-MM-DD')
-                    ->clearValueOnHidden()
+                    ->clearValueOnHidden(),
             ]))
             ->autoFillHeight(false)
             ->columns([
-                amis()->TableColumn('id', 'ID')->sortable()->set('fixed','left'),
+                amis()->TableColumn('id', 'ID')->sortable()->set('fixed', 'left'),
                 amis()->TableColumn('order_no', '订单号')
                     ->searchable(['placeholder' => '请输入订单号', 'clearable' => true])
                     ->copyable()
                     ->width(280)
-                    ->set('fixed','left'),
+                    ->set('fixed', 'left'),
                 amis()->TableColumn('trade_type', '操作类型')
                     ->searchable(['name' => 'trade_type', 'type' => 'select', 'options' => $this->service->typeOption(), 'clearable' => true])
                     ->set('type', 'select')
                     ->set('options', $this->service->typeOption())
-                    ->set('align','center')
+                    ->set('align', 'center')
                     ->set('static', true),
                 amis()->TableColumn('trade_channel', '支付渠道')
                     ->searchable(['name' => 'trade_channel', 'type' => 'select', 'options' => $this->service->channelOption(), 'clearable' => true])
                     ->set('type', 'input-tag')
                     ->set('options', $this->service->channelOption())
-                    ->set('align','center')
+                    ->set('align', 'center')
                     ->set('static', true),
                 amis()->TableColumn('trade_amount', '交易金额')
                     ->set('type', 'Tpl')
@@ -81,14 +78,14 @@ class RecordController extends AdminController
                     ->set('displayMode', 'status')
                     ->set('color', '${trade_color}')
                     ->set('size', 'xs')
-                    ->set('align','center')
+                    ->set('align', 'center')
                     ->set('static', true),
                 amis()->TableColumn('created_at', '操作时间')
                     ->searchable(['name' => 'trade_time', 'type' => 'input-date-range', 'format' => 'YYYY-MM-DD'])
                     ->set('width', 150),
                 $this->rowActions([
                     $this->rowShowButton(true),
-                ])->set('width', 80)->set('align', 'center')->set('fixed', 'right')
+                ])->set('width', 80)->set('align', 'center')->set('fixed', 'right'),
             ]);
 
         return $this->baseList($crud);
@@ -133,79 +130,78 @@ class RecordController extends AdminController
         return amis()->Panel()->className('w-full h-100')->body([
             amis()->Service()
                 ->api(admin_url('trade/record/chart/data'))
-                ->interval(random_int(4000,5000))
+                ->interval(random_int(4000, 5000))
                 ->silentPolling(true)
                 ->body([
                     amis()->Chart()
                         ->source('${option | json}')
                         ->trackExpression('${option|json}')
-                        ->chartTheme($this->service->theme())
+                        ->chartTheme($this->service->theme()),
                 ]),
 
-
-//            amis()->Chart()
-//                ->api(admin_url('trade/record/chart/data?option=true'))
-//                ->interval(3000)
-//                ->chartTheme($this->service->theme())
-//                ->onEvent([
-//                    'click' => [
-//                        'actions' => [
-//                            [
-//                                'actionType' => 'drawer',
-//                                'drawer' => [
-//                                    'title' => '${seriesName}【流水记录】',
-//                                    'draggable' => true,
-//                                    'actions' => [],
-//                                    'closeOnOutside' => true,
-//                                    'closeOnEsc' => true,
-//                                    'size' => 'lg',
-//                                    'body' => [
-//                                        amis()->Page()->body([
-//                                            amis()->CRUDTable()
-//                                                ->api(admin_url('trade/record/chart/status/data'))
-//                                                ->affixHeader()
-//                                                ->filterTogglable()
-//                                                ->filterDefaultVisible()
-//                                                ->filter(
-//                                                    $this->baseFilter()->body([
-//                                                        amis()->TextControl('order_no', '订单号')
-//                                                            ->placeholder('请输入订单号')
-//                                                            ->size('lg'),
-//                                                        amis()->HiddenControl('keywords.time')->value('${name}'),
-//                                                        amis()->HiddenControl('keywords.status')->value('${seriesName}'),
-//                                                    ])
-//                                                )
-//                                                ->headerToolbar([
-//                                                   amis('reload')->align('right'),
-//                                                   amis('filter-toggler')->align('right'),
-//                                                ])
-//                                                ->autoFillHeight(true)
-//                                                ->columns([
-//                                                    amis()->TableColumn('order_no', '订单号')->searchable()->copyable()->align('center'),
-//                                                    amis()->TableColumn('created_at', '时间')->align('center'),
-//                                                    amis()->TableColumn('trade_amount', '金额')
-//                                                        ->set('type', 'Tpl')
-//                                                        ->tpl('<span style="color:${trade_color}">${trade_type == 2 ? "-" : ""}${trade_amount}</span>')
-//                                                        ->align('center'),
-//                                                    $this->rowActions([
-//                                                        $this->rowLogButton('drawer')->hiddenOn('${trade_status==0}'),
-//                                                    ])->set('width', 80)->set('align', 'center')->set('fixed', 'right')
-//                                                ]),
-//                                        ]),
-//
-//                                    ],
-//
-//                                ]
-//                            ]
-//                        ]
-//                    ]
-//                ]),
+            //            amis()->Chart()
+            //                ->api(admin_url('trade/record/chart/data?option=true'))
+            //                ->interval(3000)
+            //                ->chartTheme($this->service->theme())
+            //                ->onEvent([
+            //                    'click' => [
+            //                        'actions' => [
+            //                            [
+            //                                'actionType' => 'drawer',
+            //                                'drawer' => [
+            //                                    'title' => '${seriesName}【流水记录】',
+            //                                    'draggable' => true,
+            //                                    'actions' => [],
+            //                                    'closeOnOutside' => true,
+            //                                    'closeOnEsc' => true,
+            //                                    'size' => 'lg',
+            //                                    'body' => [
+            //                                        amis()->Page()->body([
+            //                                            amis()->CRUDTable()
+            //                                                ->api(admin_url('trade/record/chart/status/data'))
+            //                                                ->affixHeader()
+            //                                                ->filterTogglable()
+            //                                                ->filterDefaultVisible()
+            //                                                ->filter(
+            //                                                    $this->baseFilter()->body([
+            //                                                        amis()->TextControl('order_no', '订单号')
+            //                                                            ->placeholder('请输入订单号')
+            //                                                            ->size('lg'),
+            //                                                        amis()->HiddenControl('keywords.time')->value('${name}'),
+            //                                                        amis()->HiddenControl('keywords.status')->value('${seriesName}'),
+            //                                                    ])
+            //                                                )
+            //                                                ->headerToolbar([
+            //                                                   amis('reload')->align('right'),
+            //                                                   amis('filter-toggler')->align('right'),
+            //                                                ])
+            //                                                ->autoFillHeight(true)
+            //                                                ->columns([
+            //                                                    amis()->TableColumn('order_no', '订单号')->searchable()->copyable()->align('center'),
+            //                                                    amis()->TableColumn('created_at', '时间')->align('center'),
+            //                                                    amis()->TableColumn('trade_amount', '金额')
+            //                                                        ->set('type', 'Tpl')
+            //                                                        ->tpl('<span style="color:${trade_color}">${trade_type == 2 ? "-" : ""}${trade_amount}</span>')
+            //                                                        ->align('center'),
+            //                                                    $this->rowActions([
+            //                                                        $this->rowLogButton('drawer')->hiddenOn('${trade_status==0}'),
+            //                                                    ])->set('width', 80)->set('align', 'center')->set('fixed', 'right')
+            //                                                ]),
+            //                                        ]),
+            //
+            //                                    ],
+            //
+            //                                ]
+            //                            ]
+            //                        ]
+            //                    ]
+            //                ]),
         ])
-        ->id('pie-chart-panel')->set('animations', [
+            ->id('pie-chart-panel')->set('animations', [
             'enter' => [
-                'delay'    => 0.1,
+                'delay' => 0.1,
                 'duration' => 0.5,
-                'type'     => 'zoomIn',
+                'type' => 'zoomIn',
             ],
         ]);
     }
@@ -215,25 +211,25 @@ class RecordController extends AdminController
         return amis()->Panel()->className('w-full h-100')->body([
             amis()->Chart()->config([
                 'backgroundColor' => '',
-                'tooltip'         => ['trigger' => 'item'],
-                'legend'          => ['bottom' => 0, 'left' => 'center'],
-                'series'          => [
+                'tooltip' => ['trigger' => 'item'],
+                'legend' => ['bottom' => 0, 'left' => 'center'],
+                'series' => [
                     [
-                        'name'              => '交易额',
-                        'type'              => 'pie',
-                        'radius'            => ['40%', '70%'],
+                        'name' => '交易额',
+                        'type' => 'pie',
+                        'radius' => ['40%', '70%'],
                         'avoidLabelOverlap' => false,
-                        'itemStyle'         => ['borderRadius' => 10, 'borderColor' => '#fff', 'borderWidth' => 2],
-                        'label'             => ['show' => false, 'position' => 'center'],
-                        'emphasis'          => [
+                        'itemStyle' => ['borderRadius' => 10, 'borderColor' => '#fff', 'borderWidth' => 2],
+                        'label' => ['show' => false, 'position' => 'center'],
+                        'emphasis' => [
                             'label' => [
-                                'show'       => true,
-                                'fontSize'   => '40',
+                                'show' => true,
+                                'fontSize' => '40',
                                 'fontWeight' => 'bold',
                             ],
                         ],
-                        'labelLine'         => ['show' => true],
-                        'data'              => [
+                        'labelLine' => ['show' => true],
+                        'data' => [
                             ['value' => 1048, 'name' => '待付款'],
                             ['value' => 735, 'name' => '已付款'],
                             ['value' => 580, 'name' => '已结算'],
@@ -242,12 +238,12 @@ class RecordController extends AdminController
                         ],
                     ],
                 ],
-            ])
+            ]),
         ])->id('pie-chart-panel')->set('animations', [
             'enter' => [
-                'delay'    => 0.1,
+                'delay' => 0.1,
                 'duration' => 0.5,
-                'type'     => 'zoomIn',
+                'type' => 'zoomIn',
             ],
         ]);
     }
@@ -257,20 +253,20 @@ class RecordController extends AdminController
         return amis()->Panel()->className('w-full h-100')->body([
             amis()->Chart()->height($height)->config([
                 'backgroundColor' => '',
-                'title'           => [
+                'title' => [
                     'text' => '近6个月交易情况',
-                    'subtext' => '交易盘点'
+                    'subtext' => '交易盘点',
                 ],
-                'tooltip'         => ['trigger' => 'axis'],
-                'xAxis'           => [
-                    'type'        => 'category',
+                'tooltip' => ['trigger' => 'axis'],
+                'xAxis' => [
+                    'type' => 'category',
                     'boundaryGap' => true,
-                    'data'        => ['1月', '2月', '3月', '4月', '5月', '6月'],
+                    'data' => ['1月', '2月', '3月', '4月', '5月', '6月'],
                 ],
-                'yAxis'           => ['type' => 'value'],
-                'grid'            => ['left' => '5%', 'right' => '0%', 'top' => 60, 'bottom' => 30,],
-                'legend'          => ['data' => ['支付', '退款']],
-                'series'          => [
+                'yAxis' => ['type' => 'value'],
+                'grid' => ['left' => '5%', 'right' => '0%', 'top' => 60, 'bottom' => 30],
+                'legend' => ['data' => ['支付', '退款']],
+                'series' => [
                     [
                         'name' => '支付',
                         'type' => 'bar',
@@ -286,13 +282,13 @@ class RecordController extends AdminController
                             'shadowColor' => '#0001', // 阴影颜色
                             'shadowOffsetX' => 2,         // 阴影水平方向上的偏移
                             'shadowOffsetY' => -2,         // 阴影垂直方向上的偏移
-                        ]
+                        ],
                     ],
                     [
                         'name' => '退款',
                         'type' => 'bar',
                         'smooth' => false,
-                        'color' => '#ff9326',//fad287
+                        'color' => '#ff9326', // fad287
                         'data' => [120, 332, 401, 134, 90, 630],
                         'areaStyle' => [],
                         'showBackground' => false,
@@ -303,7 +299,7 @@ class RecordController extends AdminController
                             'shadowColor' => '#0001', // 阴影颜色
                             'shadowOffsetX' => 2,         // 阴影水平方向上的偏移
                             'shadowOffsetY' => -2,         // 阴影垂直方向上的偏移
-                        ]
+                        ],
                     ],
                     [
                         'name' => '退款率',
@@ -325,15 +321,15 @@ class RecordController extends AdminController
                             'shadowColor' => '#0003', // 阴影颜色
                             'shadowOffsetX' => 1,         // 阴影水平方向上的偏移
                             'shadowOffsetY' => -1,         // 阴影垂直方向上的偏移
-                        ]
+                        ],
                     ],
                 ],
-            ])
+            ]),
         ])->id('pie-chart-panel')->set('animations', [
             'enter' => [
-                'delay'    => 0.1,
+                'delay' => 0.1,
                 'duration' => 0.5,
-                'type'     => 'zoomIn',
+                'type' => 'zoomIn',
             ],
         ]);
     }
@@ -370,6 +366,7 @@ class RecordController extends AdminController
             }
         }
         $action->label($title)->level('link');
+
         return AdminPipeline::handle(AdminPipeline::PIPE_SHOW_ACTION, $action);
     }
 
@@ -403,8 +400,8 @@ class RecordController extends AdminController
                         ->autoFillHeight(true)
                         ->columns([
                             amis()->TableColumn('trade_state', '状态')
-                                ->set('type','tag')
-                                ->set('displayMode','status')
+                                ->set('type', 'tag')
+                                ->set('displayMode', 'status')
                                 ->set('color', '${trade_code_color}')
                                 ->width(100)
                                 ->value('${trade_type==1 ? "付款" : "退款"}${trade_code_as}'),
@@ -413,7 +410,7 @@ class RecordController extends AdminController
                                 ->type('property')
                                 ->items('${trade_result_items}'),
                         ]),
-                ])
+                ]),
             ]),
         ])->static();
     }
@@ -426,14 +423,14 @@ class RecordController extends AdminController
         } else {
             $data = $res ?? [];
         }
+
         return $this->response()->success($data);
     }
 
     public function statusData(): JsonResponse
     {
         $res = $this->service->statusData();
+
         return $this->response()->success($res);
     }
-
-
 }

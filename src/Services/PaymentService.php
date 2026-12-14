@@ -2,16 +2,14 @@
 
 namespace DagaSmart\Trade\Services;
 
-use DagaSmart\Trade\Models\Payment;
 use DagaSmart\Trade\Models\Order;
+use DagaSmart\Trade\Models\Payment;
 use DagaSmart\Trade\Models\Record;
-use ErrorException;
 use Psr\Http\Message\ResponseInterface;
 use Yansongda\Artful\Exception\ContainerException;
 use Yansongda\Artful\Rocket;
 use Yansongda\Pay\Pay;
 use Yansongda\Supports\Collection;
-
 
 /**
  * 支付服务类
@@ -20,27 +18,22 @@ class PaymentService extends AdminService
 {
     protected string $modelName = Payment::class;
 
-
-    /**
-     * @param $data
-     * @return bool|ResponseInterface|Rocket|Collection
-     */
     public function payOrder($data): Collection|bool|ResponseInterface|Rocket
     {
         $source = $data['source'] ?? null;
-        if (!$source) {
+        if (! $source) {
             abort_alert(403, '订单来源不能为空：source');
         }
         $module = $data['module'] ?? null;
         $mer_id = $data['mer_id'] ?? null;
 
         $is_plat = $data['is_plat'] ?? in_array($source, $this->modelName->plat);
-        //非平台订单时，商户必须存在
-        if (!$is_plat) {
-            if (!$module) {
+        // 非平台订单时，商户必须存在
+        if (! $is_plat) {
+            if (! $module) {
                 abort_alert(403, '模块不能为空：module');
             }
-            if (!$mer_id) {
+            if (! $mer_id) {
                 abort_alert(403, '商户不能为空：mer_id');
             }
         }
@@ -51,81 +44,81 @@ class PaymentService extends AdminService
         $config = trade_pay_config($cfg);
 
         $switch = $config['switch'] ?? null;
-        if (!$switch) {
+        if (! $switch) {
             abort_alert(403, '未开启支付功能');
         }
 
         $order_id = $data['order_id'] ?? null;
 
         $base_order_no = $data['order_no'] ?? null;
-        if (!$base_order_no) {
+        if (! $base_order_no) {
             abort_alert(403, '订单号不能为空：order_no');
         }
 
         $trade_channel = $data['trade_channel'] ?? null;
         $trade_channel_as = $this->getModel()->channelAs($trade_channel);
-        if (!$trade_channel) {
-            abort_alert(403, $trade_channel_as . '支付通道不能为空：trade_channel');
+        if (! $trade_channel) {
+            abort_alert(403, $trade_channel_as.'支付通道不能为空：trade_channel');
         }
 
         $trade_channel_config = $config[$trade_channel] ?? null;
-        if (!$trade_channel_config) {
-            abort_alert(403, $trade_channel_as . '未配置');
+        if (! $trade_channel_config) {
+            abort_alert(403, $trade_channel_as.'未配置');
         }
 
         $trade_channel_config_default = $trade_channel_config['default'] ?? null;
-        if (!$trade_channel_config_default) {
-            abort_alert(403, $trade_channel_as . '未配置默认参数组：defaut');
+        if (! $trade_channel_config_default) {
+            abort_alert(403, $trade_channel_as.'未配置默认参数组：defaut');
         }
 
         $pay_amount = $data['pay_amount'] ?? 0;
         $trade_channel_config_default_switch = $trade_channel_config_default['switch'] ?? null;
-        if (!$trade_channel_config_default_switch) {
+        if (! $trade_channel_config_default_switch) {
             if ($pay_amount <= 0) {
-                abort_alert(403, $trade_channel_as . '金额无效: amount=' . $pay_amount);
-            }else {
-                abort_alert(403, $trade_channel_as . '未开启支付通道');
+                abort_alert(403, $trade_channel_as.'金额无效: amount='.$pay_amount);
+            } else {
+                abort_alert(403, $trade_channel_as.'未开启支付通道');
             }
         }
 
-        //获取付款人
+        // 获取付款人
         $payer_id = $data['payer_id'] ?? null;
         $payer = $data['payer'] ?? null;
-        if (!$payer_id) {
-            abort_alert(403, $trade_channel_as . '付款人ID不存在：payer_id');
+        if (! $payer_id) {
+            abort_alert(403, $trade_channel_as.'付款人ID不存在：payer_id');
         }
-        if (!$payer) {
-            abort_alert(403, $trade_channel_as . '付款人信息不存在：payer');
+        if (! $payer) {
+            abort_alert(403, $trade_channel_as.'付款人信息不存在：payer');
         }
 
-        //订单微秒时间戳
+        // 订单微秒时间戳
         $lat = $data['lat'] ?? null;
-        //订单前缀
+        // 订单前缀
         $prefix = $is_plat ? $source : null;
-        //交易订单号
+        // 交易订单号
         $trade_order_sn = trade_order_sn($lat, $prefix);
-        //更新或新增订单数据
+        // 更新或新增订单数据
         $model = new Order;
         $exists = $model->query()
             ->where(['order_id' => $order_id, 'order_source' => $source])
-            ->whereNotIn('trade_status',[0]) //排除待付状态
+            ->whereNotIn('trade_status', [0]) // 排除待付状态
             ->exists();
-        if($exists){
-            abort_alert(403, $trade_channel_as . '交易订单已付款，请勿重复');
+        if ($exists) {
+            abort_alert(403, $trade_channel_as.'交易订单已付款，请勿重复');
         }
         $record = $model->query()->updateOrCreate(
             // 查找条件，如果找不到，则按这些条件创建新记录，并更新这些字段的值
             [
                 'order_id' => $order_id,
-//                'order_no' => $trade_order_sn,
+                //                'order_no' => $trade_order_sn,
                 'base_order_no' => $base_order_no,
                 'order_source' => $source,
-//                'trade_channel' => $trade_channel,
-//                'trade_status' => 0,
-//                'is_plat' => $is_plat,
-//                'module' => $module,
-//                'mer_id' => $mer_id,
-//                'payer_id' => $user_id,
+                //                'trade_channel' => $trade_channel,
+                //                'trade_status' => 0,
+                //                'is_plat' => $is_plat,
+                //                'module' => $module,
+                //                'mer_id' => $mer_id,
+                //                'payer_id' => $user_id,
             ],
             // 新记录的默认值或需要更新的字段和值
             [
@@ -133,31 +126,31 @@ class PaymentService extends AdminService
                 'order_no' => $trade_order_sn,
                 'base_order_no' => $base_order_no,
                 'order_source' => $source,
-                'order_amount' => $pay_amount, //付款金额
+                'order_amount' => $pay_amount, // 付款金额
                 'trade_channel' => $trade_channel,
-                'trade_amount' => bcsub($pay_amount, 99.95, 2), //实付金额 = 付款金额 - 折扣优惠
+                'trade_amount' => bcsub($pay_amount, 99.95, 2), // 实付金额 = 付款金额 - 折扣优惠
                 'is_plat' => $is_plat,
                 'module' => $module,
                 'mer_id' => $mer_id,
                 'payer_id' => $payer_id,
-                'payer' => json_encode($payer,JSON_UNESCAPED_UNICODE)
+                'payer' => json_encode($payer, JSON_UNESCAPED_UNICODE),
             ]
         );
 
         $record = (object) $record->toArray();
 
-        //记录流水
-        if (!$exists && $record) {
+        // 记录流水
+        if (! $exists && $record) {
             $log = [
                 'trade_id' => $record->id,
                 'order_no' => $record->order_no,
-                'trade_type' => in_array($record->trade_status, [0,1]) ? 1 : 2,
+                'trade_type' => in_array($record->trade_status, [0, 1]) ? 1 : 2,
                 'trade_channel' => $record->trade_channel,
                 'trade_amount' => $record->trade_amount,
                 'trade_status' => $record->trade_status,
                 'trade_code' => $record->trade_code,
                 'trade_result' => $record->trade_result,
-                'opera_type' => in_array($record->trade_status, [0,1]) ? 'user' : (admin_mer_id() ? 'mer' : 'plat'),
+                'opera_type' => in_array($record->trade_status, [0, 1]) ? 'user' : (admin_mer_id() ? 'mer' : 'plat'),
                 'opera_id' => $record->payer_id,
                 'opera' => $record->payer,
             ];
@@ -167,7 +160,7 @@ class PaymentService extends AdminService
 
         try {
             Pay::config($config);
-            //支付宝
+            // 支付宝
             if ($trade_channel == 'alipay') {
                 return Pay::alipay()->h5([
                     'out_trade_no' => $record->order_no,
@@ -176,39 +169,39 @@ class PaymentService extends AdminService
                     'quit_url' => 'https://bus.dagasmart.com',
                 ]);
             }
-            //微信
+            // 微信
             if ($trade_channel == 'wechat') {
                 return Pay::wechat()->h5([
                     'out_trade_no' => $record->order_no,
-                    'total_amount' => 0.05,//$record->trade_amount,
+                    'total_amount' => 0.05, // $record->trade_amount,
                     'subject' => $this->getModel()->source($record->order_source),
                     'quit_url' => 'https://yansongda.cn',
                 ]);
             }
-            //抖音
+            // 抖音
             if ($trade_channel == 'douyin') {
                 return Pay::wechat()->h5([
                     'out_trade_no' => $record->order_no,
-                    'total_amount' => 0.05,//$record->trade_amount,
+                    'total_amount' => 0.05, // $record->trade_amount,
                     'subject' => $this->getModel()->source($record->order_source),
                     'quit_url' => 'https://yansongda.cn',
                 ]);
             }
-            //银联
+            // 银联
             if ($trade_channel == 'unipay') {
                 return Pay::wechat()->h5([
                     'out_trade_no' => $record->order_no,
-                    'total_amount' => 0.05,//$record->trade_amount,
+                    'total_amount' => 0.05, // $record->trade_amount,
                     'subject' => $this->getModel()->source($record->order_source),
                     'quit_url' => 'https://yansongda.cn',
                 ]);
             }
+
             return true;
         } catch (ContainerException $e) {
-            abort_alert(403, '交易异常，请稍候重试：' . $e->getMessage());
+            abort_alert(403, '交易异常，请稍候重试：'.$e->getMessage());
         }
+
         return false;
     }
-
-
 }

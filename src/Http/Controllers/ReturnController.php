@@ -11,29 +11,26 @@ use Yansongda\Artful\Exception\ContainerException;
 use Yansongda\Artful\Exception\InvalidParamsException;
 use Yansongda\Pay\Pay;
 
-
 class ReturnController extends AdminController
 {
-
     protected string $serviceName = ReturnService::class;
 
     /**
      * Handle an incoming request.
-     *
-     * @param Request $request
-     * @return mixed
      */
     public function handle(Request $request): mixed
     {
-        //支付通道，alipay|wechat|unipay|douyin
+        // 支付通道，alipay|wechat|unipay|douyin
         $channel = $request['channel'];
+
         return $this->$channel($request);
     }
 
     /**
      * 支付宝
-     * @param Request $request
+     *
      * @return JsonResponse|JsonResource|string
+     *
      * @throws ContainerException
      * @throws InvalidParamsException
      */
@@ -45,11 +42,11 @@ class ReturnController extends AdminController
         $alipay = Pay::alipay();
 
         try {
-            $data = $alipay->callback(); //回调验签
-            //$res = $alipay->success();
+            $data = $alipay->callback(); // 回调验签
+            // $res = $alipay->success();
             if ($alipay->success()->getStatusCode() == 200) {
                 if ($this->service->paySave($data)) {
-                    return $this->response()->success([],'支付成功');
+                    return $this->response()->success([], '支付成功');
                 }
             }
 
@@ -59,10 +56,11 @@ class ReturnController extends AdminController
             // 3、校验通知中的seller_id（或者seller_email) 是否为out_trade_no这笔单据的对应的操作方（有的时候，一个商户可能有多个seller_id/seller_email）；
             // 4、验证app_id是否为该商户本身。
             // 5、其它业务逻辑情况
-            //Log::info('回调数据' . $data);
+            // Log::info('回调数据' . $data);
         } catch (Exception $e) {
-             return $e->getMessage();
+            return $e->getMessage();
         }
+
         return $this->response()->fail('支付失败或数据被篡改');
     }
 
@@ -70,6 +68,4 @@ class ReturnController extends AdminController
     {
         dump(3333);
     }
-
-
 }

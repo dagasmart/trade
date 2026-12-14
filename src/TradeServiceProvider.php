@@ -2,15 +2,15 @@
 
 namespace DagaSmart\Trade;
 
-use DagaSmart\BizAdmin\Renderers\TextControl;
 use DagaSmart\BizAdmin\Extend\ServiceProvider;
+use DagaSmart\BizAdmin\Renderers\TextControl;
 use Exception;
 
 class TradeServiceProvider extends ServiceProvider
 {
     protected $menu = [
         [
-            'parent' => NULL,
+            'parent' => null,
             'title' => '支付交易',
             'url' => '/trade',
             'url_type' => 1,
@@ -50,18 +50,17 @@ class TradeServiceProvider extends ServiceProvider
             'url' => '/trade/settings',
             'url_type' => 1,
             'icon' => 'tabler:settings-dollar',
-        ]
+        ],
     ];
 
-	public function settingForm()
-	{
-	    return $this->baseSettingForm()->body([
+    public function settingForm()
+    {
+        return $this->baseSettingForm()->body([
             TextControl::make()->name('value')->label('Value')->required(true),
-	    ]);
-	}
+        ]);
+    }
 
     /**
-     * @return void
      * @throws Exception
      */
     public function register(): void
@@ -75,5 +74,4 @@ class TradeServiceProvider extends ServiceProvider
             $this->loadTranslationsFrom($lang, $this->getCode());
         }
     }
-
 }

@@ -2,7 +2,6 @@
 
 namespace DagaSmart\Trade\Http\Controllers;
 
-
 class TradeController extends AdminController
 {
     public function index()
